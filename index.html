@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Hỗ Trợ NCT - App chăm sóc người lớn tuổi </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #e9f5ff;
+            --text-color: #333333;
+            --button-bg: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --sos-color: #e74c3c;
+            --sos-text: #ffffff;
+            --border-color: #dddddd;
+            --call-bg: #f8f9fa;
+            --call-active: #2ecc71;
+            --call-muted: #95a5a6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            max-height: 800px;
+            background-color: var(--primary-bg);
+            border-radius: 20px;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .screen {
+            flex-grow: 1;
+            padding: 25px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .screen h1, .screen h2 {
+            margin-top: 0;
+            font-weight: 500;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background-color: var(--button-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 2px 5px var(--shadow-color);
+            transition: transform 0.2s, background-color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+            width: 40px;
+            text-align: center;
+        }
+
+        .btn-text .title {
+            display: block;
+            font-size: 1.1rem;
+        }
+
+        .btn-text .subtitle {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #777;
+        }
+
+        .sos-button-container {
+            padding: 20px;
+            background-color: var(--primary-bg);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-sos {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--sos-text);
+            background-color: var(--sos-color);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(231, 76, 60, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .btn-sos:hover {
+            background-color: #c0392b;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 1rem;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            font-family: inherit;
+        }
+
+        .btn-submit {
+            background-color: #27ae60;
+            color: white;
+            justify-content: center;
+        }
+
+        .back-button {
+            align-self: flex-start;
+            margin-bottom: 20px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #3498db;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background-color: #f0f8ff;
+        }
+
+        /* Giao diện chat */
+        .chat-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .chat-message {
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .chat-message.user {
+            background-color: #d1e7dd;
+            align-self: flex-end;
+        }
+
+        .chat-message.ai {
+            background-color: #f8d7da;
+            align-self: flex-start;
+        }
+
+        .chat-input {
+            display: flex;
+            margin-top: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .chat-input button {
+            padding: 10px 15px;
+            margin-left: 5px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .chat-input button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Giao diện gọi điện thực tế */
+        #call-screen {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: white;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .call-container {
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .call-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #3498db, #2c3e50);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            border: 3px solid white;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .call-avatar i {
+            font-size: 60px;
+            color: white;
+        }
+
+        .call-info {
+            margin-bottom: 30px;
+        }
+
+        .call-name {
+            font-size: 2rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .call-number {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .call-status {
+            font-size: 1.2rem;
+            margin-top: 20px;
+        }
+
+        .call-timer {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin: 10px 0;
+        }
+
+        .call-controls {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .call-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .call-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .call-btn i {
+            font-size: 30px;
+            color: white;
+        }
+
+        .end-call {
+            background-color: #e74c3c;
+        }
+
+        .mute-call, .speaker-call {
+            background-color: #34495e;
+        }
+
+        .call-animation {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 20px auto;
+        }
+
+        .ripple {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            animation: rippleEffect 2s infinite;
+        }
+
+        .ripple:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        .ripple:nth-child(3) {
+            animation-delay: 1s;
+        }
+
+        @keyframes rippleEffect {
+            0% {
+                width: 100%;
+                height: 100%;
+                opacity: 1;
+            }
+            100% {
+                width: 150%;
+                height: 150%;
+                opacity: 0;
+            }
+        }
+
+        .active-status {
+            color: var(--call-active);
+            font-weight: 600;
+        }
+
+        .muted-status {
+            color: var(--call-muted);
+        }
+
+        /* Header ứng dụng */
+        .app-header {
+            padding: 15px;
+            text-align: center;
+            background: linear-gradient(90deg, #3498db, #2c3e50);
+            color: white;
+            font-weight: 500;
+            font-size: 1.2rem;
+            position: relative;
+        }
+
+        .app-header .back-button {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+        }
+
+        /* Hiệu ứng tải */
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background-color: white;
+            border-radius: 50%;
+            margin: 0 5px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 1s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .app-container {
+                max-height: 100vh;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="app-header">
+            <button class="back-button" onclick="showScreen('home-screen')" id="back-button" style="display: none;">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <span>App chăm sóc người lớn tuổi </span>
+        </div>
+        
+        <div id="home-screen" class="screen active">
+            <h2 style="font-weight: 400; margin-top: 20px;">Chào mừng bạn,<br>bạn cần hỗ trợ gì hôm nay?</h2>
+            
+            <button class="btn" onclick="showScreen('quiz-screen')">
+                <span class="btn-icon">⛑️</span>
+                <span class="btn-text">
+                    <span class="title">Bạn có ổn không?</span>
+                    <span class="subtitle">Kiểm tra nhanh tình hình</span>
+                </span>
+            </button>
+
+            <button class="btn" onclick="showScreen('report-screen')">
+                <span class="btn-icon">📸</span>
+                <span class="btn-text">
+                    <span class="title">Gửi phản ánh (kín đáo)</span>
+                    <span class="subtitle">Gửi bằng chứng ẩn danh</span>
+                </span>
+            </button>
+
+            <button class="btn" onclick="showScreen('support-screen')">
+                <span class="btn-icon">🗺️</span>
+                <span class="btn-text">
+                    <span class="title">Tìm nơi trợ giúp</span>
+                    <span class="subtitle">Trung tâm tư vấn, nhà tạm lánh</span>
+                </span>
+            </button>
+            
+            <button class="btn" onclick="showScreen('chat-screen')">
+                <span class="btn-icon">🤖</span>
+                <span class="btn-text">
+                    <span class="title">Trò chuyện cùng AI</span>
+                    <span class="subtitle">Hỗ trợ tâm lý 24/7</span>
+                </span>
+            </button>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <button class="back-button" onclick="showScreen('home-screen')"><i class="fas fa-arrow-left"></i> Quay lại</button>
+            <p class="quiz-question" style="font-size: 1.3rem; margin-bottom: 30px;">Gia đình có thường xuyên la mắng, xúc phạm bạn không?</p>
+            <div class="quiz-options">
+                <button class="btn" onclick="showScreen('home-screen'); alert('Chúng tôi sẽ hỗ trợ bạn ngay lập tức!');">CÓ</button>
+                <button class="btn" onclick="showScreen('home-screen');">KHÔNG</button>
+            </div>
+        </div>
+
+        <div id="report-screen" class="screen">
+            <button class="back-button" onclick="showScreen('home-screen')"><i class="fas fa-arrow-left"></i> Quay lại</button>
+            <h2>Gửi bằng chứng (ẩn danh)</h2>
+            <input type="file" id="fileInput" accept="image/*" style="margin-bottom: 10px; width: 100%; padding: 10px; border: 1px dashed #ccc; border-radius: 8px;">
+            <button class="btn" onclick="document.getElementById('fileInput').click()">
+                <span class="btn-icon">📷</span>
+                <span class="btn-text">Chọn ảnh hoặc chụp mới</span>
+            </button>
+            <label for="description" style="align-self: flex-start; margin-top: 15px; margin-bottom: 5px;">Viết thêm mô tả (không bắt buộc):</label>
+            <textarea id="description" placeholder="Mô tả tình huống..."></textarea>
+            <button class="btn btn-submit" onclick="sendReport()">
+                <span class="btn-icon">📤</span>
+                <span class="btn-text">GỬI PHẢN ÁNH</span>
+            </button>
+        </div>
+        
+        <div id="support-screen" class="screen">
+            <button class="back-button" onclick="showScreen('home-screen')"><i class="fas fa-arrow-left"></i> Quay lại</button>
+            <h2>Tìm sự trợ giúp</h2>
+            <button class="btn" onclick="showMap()">
+                <span class="btn-icon">🗺️</span>
+                <span class="btn-text">
+                    <span class="title">Bản đồ các trung tâm</span>
+                    <span class="subtitle">Tìm địa điểm hỗ trợ gần nhất</span>
+                </span>
+            </button>
+            <button class="btn" onclick="showCallScreen()">
+                <span class="btn-icon">📞</span>
+                <span class="btn-text">
+                    <span class="title">Gọi đường dây nóng</span>
+                    <span class="subtitle">Hội bảo trợ người lớn tuổi</span>
+                </span>
+            </button>
+            <button class="btn" onclick="showEmergencyContacts()">
+                <span class="btn-icon">👵</span>
+                <span class="btn-text">
+                    <span class="title">Danh bạ khẩn cấp</span>
+                    <span class="subtitle">Liên hệ người thân, hỗ trợ</span>
+                </span>
+            </button>
+        </div>
+
+        <div id="chat-screen" class="screen">
+            <button class="back-button" onclick="showScreen('home-screen')"><i class="fas fa-arrow-left"></i> Quay lại</button>
+            <h2>Trò chuyện cùng AI</h2>
+            <div class="chat-container" id="chatContainer">
+                <div class="chat-message ai">
+                    Xin chào! Tôi là trợ lý ảo của App chăm sóc người lớn tuổi . Tôi có thể giúp gì cho bạn hôm nay?
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="userInput" placeholder="Nhập câu hỏi của bạn...">
+                <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <div class="sos-button-container">
+            <button class="btn-sos" onclick="sendEmergency()">
+                <span class="btn-icon">🆘</span>
+                <span class="btn-text">GỌI KHẨN CẤP</span>
+            </button>
+        </div>
+
+        <!-- Màn hình gọi điện thực tế -->
+        <div id="call-screen" class="screen">
+            <div class="call-container">
+                <div class="call-animation">
+                    <div class="ripple"></div>
+                    <div class="ripple"></div>
+                    <div class="ripple"></div>
+                    <div class="call-avatar">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                </div>
+                
+                <div class="call-info">
+                    <div class="call-name">Hội Bảo Trợ Người Cao Tuổi</div>
+                    <div class="call-number">1900 123 456</div>
+                    <div class="call-status" id="call-status">Đang kết nối...</div>
+                    <div class="call-timer" id="call-timer">00:00</div>
+                </div>
+                
+                <div class="loading-dots" id="loading-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                
+                <div class="call-controls">
+                    <div class="call-btn mute-call" id="mute-btn" onclick="toggleMute()">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <div class="call-btn speaker-call" id="speaker-btn" onclick="toggleSpeaker()">
+                        <i class="fas fa-volume-up"></i>
+                    </div>
+                    <div class="call-btn end-call" onclick="endCall()">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const screens = document.querySelectorAll('.screen');
+        const backButton = document.getElementById('back-button');
+        const callTimerEl = document.getElementById('call-timer');
+        const callStatusEl = document.getElementById('call-status');
+        const loadingDots = document.getElementById('loading-dots');
+        const muteBtn = document.getElementById('mute-btn');
+        const speakerBtn = document.getElementById('speaker-btn');
+        
+        let callTimer;
+        let callSeconds = 0;
+        let isMuted = false;
+        let isSpeakerOn = false;
+        
+        function showScreen(screenId) {
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            const activeScreen = document.getElementById(screenId);
+            if (activeScreen) {
+                activeScreen.classList.add('active');
+            }
+            
+            // Hiển thị nút back ở header
+            backButton.style.display = screenId === 'home-screen' ? 'none' : 'block';
+        }
+        
+        function sendReport() {
+            const fileInput = document.getElementById('fileInput');
+            const description = document.getElementById('description').value;
+            
+            if (fileInput.files.length > 0 || description.trim() !== '') {
+                alert('Phản ánh của bạn đã được gửi thành công! Chúng tôi sẽ liên hệ hỗ trợ sớm nhất.');
+                showScreen('home-screen');
+            } else {
+                alert('Vui lòng chọn ảnh hoặc nhập mô tả tình huống.');
+            }
+        }
+        
+        function sendMessage() {
+            const userInput = document.getElementById('userInput');
+            const chatContainer = document.getElementById('chatContainer');
+            const message = userInput.value.trim();
+
+            if (message) {
+                // Hiển thị tin nhắn của người dùng
+                const userMessage = document.createElement('div');
+                userMessage.className = 'chat-message user';
+                userMessage.textContent = message;
+                chatContainer.appendChild(userMessage);
+
+                // Tạo phản hồi từ AI (giả lập)
+                setTimeout(() => {
+                    const aiMessage = document.createElement('div');
+                    aiMessage.className = 'chat-message ai';
+                    
+                    // Phản hồi thông minh hơn
+                    let response = "Cảm ơn bạn đã chia sẻ. ";
+                    if (message.toLowerCase().includes("bạo lực") || message.toLowerCase().includes("hỗ trợ")) {
+                        response += "Chúng tôi có thể kết nối bạn với Hội bảo trợ người cao tuổi qua đường dây nóng 1900 123 456. Bạn có muốn gọi ngay không?";
+                    } else if (message.toLowerCase().includes("cảm thấy") || message.toLowerCase().includes("buồn")) {
+                        response += "Tôi hiểu cảm giác của bạn. Bạn có thể chia sẻ thêm về tình huống hiện tại được không?";
+                    } else {
+                        response += "Tôi có thể giúp gì thêm cho bạn?";
+                    }
+                    
+                    aiMessage.textContent = response;
+                    chatContainer.appendChild(aiMessage);
+
+                    // Cuộn xuống cuối chat
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }, 1000);
+
+                // Xóa nội dung input
+                userInput.value = '';
+            }
+        }
+        
+        function showCallScreen() {
+            showScreen('call-screen');
+            
+            // Reset thời gian
+            callSeconds = 0;
+            callTimerEl.textContent = "00:00";
+            callStatusEl.textContent = "Đang kết nối...";
+            loadingDots.style.display = "flex";
+            
+            // Mô phỏng kết nối cuộc gọi
+            setTimeout(() => {
+                callStatusEl.textContent = "Đang đổ chuông...";
+            }, 2000);
+            
+            // Mô phỏng cuộc gọi được trả lời
+            setTimeout(() => {
+                callStatusEl.textContent = "Cuộc gọi đang diễn ra";
+                loadingDots.style.display = "none";
+                
+                // Bắt đầu đếm thời gian
+                callTimer = setInterval(() => {
+                    callSeconds++;
+                    const minutes = Math.floor(callSeconds / 60).toString().padStart(2, '0');
+                    const seconds = (callSeconds % 60).toString().padStart(2, '0');
+                    callTimerEl.textContent = `${minutes}:${seconds}`;
+                }, 1000);
+            }, 5000);
+        }
+        
+        function endCall() {
+            clearInterval(callTimer);
+            alert('Cuộc gọi đã kết thúc. Cảm ơn bạn đã liên hệ!');
+            showScreen('home-screen');
+        }
+        
+        function toggleMute() {
+            isMuted = !isMuted;
+            muteBtn.innerHTML = isMuted ? 
+                '<i class="fas fa-microphone-slash"></i>' : 
+                '<i class="fas fa-microphone"></i>';
+                
+            muteBtn.style.backgroundColor = isMuted ? "#e67e22" : "#34495e";
+        }
+        
+        function toggleSpeaker() {
+            isSpeakerOn = !isSpeakerOn;
+            speakerBtn.innerHTML = isSpeakerOn ? 
+                '<i class="fas fa-volume-mute"></i>' : 
+                '<i class="fas fa-volume-up"></i>';
+                
+            speakerBtn.style.backgroundColor = isSpeakerOn ? "#3498db" : "#34495e";
+        }
+        
+        function sendEmergency() {
+            if (confirm('Bạn có chắc chắn muốn gửi tín hiệu khẩn cấp? Chúng tôi sẽ thông báo cho người thân và cơ quan hỗ trợ.')) {
+                // Mô phỏng gửi tín hiệu khẩn cấp
+                alert('TÍN HIỆU KHẨN CẤP ĐÃ ĐƯỢC GỬI! Hỗ trợ sẽ liên hệ với bạn trong ít phút.');
+                
+                // Thêm hiệu ứng visual
+                const sosButton = document.querySelector('.btn-sos');
+                sosButton.style.backgroundColor = "#27ae60";
+                sosButton.innerHTML = '<i class="fas fa-check"></i> ĐÃ GỬI THÀNH CÔNG';
+                
+                // Reset sau 5 giây
+                setTimeout(() => {
+                    sosButton.style.backgroundColor = "#e74c3c";
+                    sosButton.innerHTML = '<span class="btn-icon">🆘</span><span class="btn-text">GỌI KHẨN CẤP</span>';
+                }, 5000);
+            }
+        }
+        
+        function showMap() {
+            alert('Chức năng bản đồ đang được phát triển. Trong thời gian chờ, bạn có thể liên hệ Hội bảo trợ người cao tuổi tại số 1900 123 456.');
+        }
+        
+        function showEmergencyContacts() {
+            alert('Chức năng danh bạ khẩn cấp đang được phát triển. Trong thời gian chờ, bạn có thể liên hệ Hội bảo trợ người cao tuổi tại số 1900 123 456.');
+        }
+        
+        // Khởi tạo ứng dụng
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('home-screen');
+            
+            // Thêm sự kiện cho nút back header
+            backButton.addEventListener('click', () => {
+                showScreen('home-screen');
+            });
+        });
+    </script>
+</body>
+</html>
